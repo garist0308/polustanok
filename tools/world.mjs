@@ -402,5 +402,5 @@ const out = { R, RAIL, LEN, ICE, LM, ID, PF, CLOCK, glows, smokeAt, barriers, XS
 out.meshes.world = pack(W, bakeW, 24); out.meshes.terra = pack(terra, null, 24);
 for (const [name, k] of Object.entries(parts)) { const b = mkBVH(k.p), bk = new Uint8Array(k.p.length / 3 * 4); for (let i = 0; i < k.p.length / 3; i++) { P.fromArray(k.p, i * 3); N.fromArray(k.n, i * 3); bk[i * 4] = name === 'puff' || name === 'wing' ? 255 : Math.round(255 * ao(b, P, N, 1.2)); } out.meshes[name] = pack(k, bk, 3); }
 out.light = add(lm);
-fs.writeFileSync(new URL('../data/world.bin', import.meta.url), Buffer.concat(chunks)); fs.writeFileSync(new URL('../data/world.json', import.meta.url), JSON.stringify(out));
+fs.mkdirSync(new URL('../data/', import.meta.url), { recursive: true }); fs.writeFileSync(new URL('../data/world.bin', import.meta.url), Buffer.concat(chunks)); fs.writeFileSync(new URL('../data/world.json', import.meta.url), JSON.stringify(out));
 console.log('готово', (off / 1e6).toFixed(1), 'МБ; мир:', out.meshes.world.n, 'вершин,', out.meshes.world.idx[1] / 3, 'треугольников');
