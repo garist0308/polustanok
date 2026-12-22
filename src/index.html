@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Полустанок</title>
+<meta name="claude:search" content="Живая 3D-диорама зимней железнодорожной станции: паровоз ходит по кольцу через тоннель и мост, падает снег, на пруду катаются люди. Макет можно вращать, менять время суток и погоду, зажигать окна и ёлку, ехать за паровозом. Interactive 3D winter train diorama, miniature model railway, day and night cycle.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/*FONTS*/
+:root{--top:#1d211f;--ink:#1d211f}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#b9bfbe;font:400 16px/1.4 Commissioner,system-ui,sans-serif;color:var(--ink)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;opacity:0;transition:opacity 1.6s}
+.ready canvas{opacity:1}
+.veil{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .9s;background:linear-gradient(#0f191f80,#0f191f00 24%),linear-gradient(#0f191f00 68%,#0f191fa6 94%),linear-gradient(to left,#0f191f73,#0f191f00 20%)}
+.close .veil{opacity:1}.close header,.close nav,.close footer{text-shadow:0 0 10px #0f191fb3,0 0 3px #0f191f80}.close{--top:#f1efe8!important;--ink:#f1efe8!important}
+h1{transform-origin:0 0;transition:transform .9s}.close h1{transform:scale(.56)}.close #say{transform:translateY(-28px)}
+#dark{position:fixed;inset:0;background:#050505;opacity:0;pointer-events:none}
+header{position:fixed;left:clamp(18px,3.4vw,52px);top:clamp(16px,3.4vw,44px);color:var(--top);transition:color .9s;pointer-events:none;max-width:min(80vw,420px)}
+h1{font:300 clamp(38px,5.2vw,72px)/1 "Noto Serif Display",Georgia,serif;letter-spacing:-.015em}
+#say{margin-top:10px;min-height:1.4em;transition:opacity .45s}
+nav{position:fixed;right:clamp(8px,2.8vw,42px);top:clamp(14px,3.2vw,42px);display:flex;flex-direction:column;align-items:flex-end;color:var(--top);transition:color .9s}
+button{font:inherit;color:inherit;background:none;border:0;padding:0 10px;min-height:36px;cursor:pointer;opacity:.74;text-underline-offset:6px;text-decoration-thickness:1px}
+button:hover{opacity:1}
+button[aria-pressed=true]{opacity:1;text-decoration:underline}
+button:focus-visible,input:focus-visible{outline:2px solid currentColor;outline-offset:2px;opacity:1}
+footer{position:fixed;left:clamp(18px,3.4vw,52px);right:clamp(18px,3.4vw,52px);bottom:clamp(12px,2.2vw,28px);transition:color .9s;display:grid;grid-template-columns:auto 1fr;column-gap:clamp(18px,3vw,44px);align-items:end;pointer-events:none}
+footer>*{pointer-events:auto}
+#clock{font:300 clamp(40px,4.6vw,64px)/.9 "Noto Serif Display",Georgia,serif;font-variant-numeric:lining-nums tabular-nums;width:2.75em}
+.day{position:relative;height:44px}
+.day svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.day span{position:absolute;top:-9px;transform:translateX(-50%);font-size:14px;opacity:.8;white-space:nowrap;pointer-events:none}
+#time{position:absolute;inset:0;width:100%;height:100%;margin:0;appearance:none;-webkit-appearance:none;background:none;cursor:ew-resize;color:inherit}
+#time::-webkit-slider-thumb{-webkit-appearance:none;width:3px;height:30px;background:currentColor;margin-top:14px;box-shadow:0 0 0 0 transparent}
+#time::-moz-range-thumb{width:3px;height:30px;border:0;border-radius:0;background:currentColor}
+.row{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;margin:8px -10px 0}
+#tip{position:fixed;left:0;top:0;background:#f1efe8;color:#1d211f;padding:5px 10px;font-size:15px;pointer-events:none;white-space:nowrap}
+#hint{margin-top:18px;max-width:17em;font-size:15px;opacity:.8;transition:opacity .8s}.close #hint{opacity:0}
+#hint.gone{opacity:0}
+[hidden]{display:none}
+@media(max-width:640px){
+ nav{top:auto;bottom:232px;right:8px;left:9px;flex-flow:row wrap;color:var(--ink)}nav button{padding:0 9px;font-size:15px;min-height:40px;white-space:nowrap}
+ footer{grid-template-columns:1fr}.day{margin-top:8px}.row button{font-size:15px;min-height:40px}
+}
+@media(max-height:480px){#hint{display:none}h1{font-size:32px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas aria-label="Объёмный макет зимней станции: вокзал, паровоз, лес, пруд и ёлка"></canvas>
+<div class="veil"></div><div id="dark"></div>
+<header><h1>Полустанок</h1><p id="say"></p><p id="hint">Макет крутится мышкой или пальцем. Окна, ёлка и паровоз нажимаются.</p></header>
+<nav aria-label="Откуда смотреть">
+<button data-v="all" aria-pressed="true">Весь макет</button><button data-v="platform">Платформа</button><button data-v="tree">Ёлка</button><button data-v="pond">Пруд</button><button data-v="ride">Ехать на поезде</button>
+</nav>
+<footer>
+<div id="clock">15:36</div>
+<div class="day"><svg preserveAspectRatio="none" viewBox="0 0 1440 44" aria-hidden="true"><path id="ticks" fill="none" stroke="currentColor" vector-effect="non-scaling-stroke"/></svg>
+<span style="left:32.1%">восход</span><span style="left:71.2%">закат</span>
+<input id="time" type="range" min="0" max="24" step="0.01" value="15.6" aria-label="Время суток"></div>
+<div class="row"><div><button id="play">Остановить время</button></div>
+<div role="group" aria-label="Погода"><button data-w="0" aria-pressed="false">Ясно</button><button data-w="1" aria-pressed="true">Снег</button><button data-w="2" aria-pressed="false">Метель</button></div>
+<div><button id="sound" aria-pressed="false">Включить звук</button></div></div>
+</footer>
+<div id="tip" hidden></div>
+<script>document.getElementById('ticks').setAttribute('d',Array.from({length:97},(_,i)=>`M${i*15} 44v${i%24===0?-20:i%4===0?-13:-6}`).join(''))</script>
+<script id="bin" type="text/plain">/*BIN*/</script>
+<script type="module">/*JS*/</script>
+</body>
+</html>
